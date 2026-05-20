@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Sayur Bu Felis - Segar & Hidup Sehat</title>
+    <!-- Menggunakan Font Google dan FontAwesome untuk Ikon -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS STYLING --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --primary-color: #27ae60;
+            --secondary-color: #2ecc71;
+            --dark-color: #2c3e50;
+            --light-color: #f9f9f9;
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+        }
+
+        /* Navbar */
+        header {
+            background: white;
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .logo span {
+            color: var(--dark-color);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark-color);
+            margin-left: 2rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary-color);
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.3rem;
+            margin-left: 2rem;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=1000') no-repeat center center/cover;
+            height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            padding: 0 1rem;
+            margin-top: 70px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Products Section */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            width: 80px;
+            height: 4px;
+            background: var(--primary-color);
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            padding-bottom: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        /* Cart Sidebar Drawer */
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 2000;
+            transition: 0.3s;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-drawer.active {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 1rem;
+        }
+
+        .close-cart {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-info h4 {
+            font-size: 0.95rem;
+        }
+
+        .cart-item-info p {
+            color: var(--primary-color);
+            font-size: 0.85rem;
+        }
+
+        .cart-footer {
+            border-top: 2px solid #eee;
+            padding-top: 1rem;
+        }
+
+        .total-price {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Contact & Info Section */
+        .contact-section {
+            background: white;
+            padding: 4rem 0;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+        }
+
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .contact-form input:focus, .contact-form textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        .info-box p {
+            margin-bottom: 1rem;
+        }
+
+        .info-box i {
+            color: var(--primary-color);
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .social-icons a {
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            margin-right: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-color);
+        }
+
+        footer {
+            background: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; } /* Menyembunyikan nav biasa di hp untuk kesederhanaan */
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <div class="logo">Warung Sayur <span>Bu Felis</span></div>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#produk">Produk</a>
+            <a href="#kontak">Kontak Kami</a>
+        </nav>
+        <div class="cart-icon" onclick="toggleCart(true)">
+            <i class="fa-solid fa-basket-shopping"></i>
+            <span id="cart-count">0</span>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero">
+        <h1>Sayur Segar Setiap Hari</h1>
+        <p>Belanja kebutuhan dapur praktis langsung dari petani lokal lewat Warung Bu Felis.</p>
+        <a href="#produk" class="btn">Belanja Sekarang</a>
+    </section>
+
+    <!-- PRODUK CATALOG -->
+    <section id="produk" class="container">
+        <h2 class="section-title">Produk Segar Kami</h2>
+        <div class="product-grid">
+            <!-- Produk 1 -->
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&q=80&w=500" alt="Bayam" class="product-img">
+                <h3 class="product-title">Bayam Segar</h3>
+                <p class="product-price">Rp 5.000 / ikat</p>
+                <button class="btn" onclick="addToCart('Bayam Segar', 5000)">+ Keranjang</button>
+            </div>
+            <!-- Produk 2 -->
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&q=80&w=500" alt="Wortel" class="product-img">
+                <h3 class="product-title">Wortel Lokal</h3>
+                <p class="product-price">Rp 12.000 / kg</p>
+                <button class="btn" onclick="addToCart('Wortel Lokal', 12000)">+ Keranjang</button>
+            </div>
+            <!-- Produk 3 -->
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&q=80&w=500" alt="Tomat" class="product-img">
+                <h3 class="product-title">Tomat Merah</h3>
+                <p class="product-price">Rp 15.000 / kg</p>
+                <button class="btn" onclick="addToCart('Tomat Merah', 15000)">+ Keranjang</button>
+            </div>
+            <!-- Produk 4 -->
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&q=80&w=500" alt="Kentang" class="product-img">
+                <h3 class="product-title">Kentang Dieng</h3>
+                <p class="product-price">Rp 18.000 / kg</p>
+                <button class="btn" onclick="addToCart('Kentang Dieng', 18000)">+ Keranjang</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- HUBUNGI KAMI -->
+    <section id="kontak" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">Kontak & Alamat</h2>
+            <div class="contact-grid">
+                <!-- Form Kirim Pesan -->
+                <div class="contact-form">
+                    <h3>Kirim Pesan</h3>
+                    <br>
+                    <form id="messageForm" onsubmit="sendMessage(event)">
+                        <input type="text" id="nama" placeholder="Nama Anda" required>
+                        <input type="email" id="email" placeholder="Email Anda" required>
+                        <textarea id="pesan" rows="5" placeholder="Tulis pesan atau pertanyaan Anda di sini..." required></textarea>
+                        <button type="submit" class="btn">Kirim Pesan</button>
+                    </form>
+                </div>
+                <!-- Info Alamat & Sosmed -->
+                <div class="info-box">
+                    <h3>Warung Sayur Bu Felis</h3>
+                    <br>
+                    <p><i class="fa-solid fa-location-dot"></i> Jl. Sayuran Segar No. 45, Komplek Asri, Kota Anda</p>
+                    <p><i class="fa-solid fa-phone"></i> +62 812-3456-7890</p>
+                    <p><i class="fa-solid fa-envelope"></i> bufelis@sayurwarung.com</p>
+                    <br>
+                    <h3>Ikuti Sosial Media Kami</h3>
+                    <br>
+                    <div class="social-icons">
+                        <a href="https://instagram.com" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://facebook.com" target="_blank"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="https://wa.me/6281234567890" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Warung Sayur Bu Felis. All Rights Reserved.</p>
+    </footer>
+
+    <!-- CART SIDEBAR DRAWER -->
+    <div id="cartDrawer" class="cart-drawer">
+        <div class="cart-header">
+            <h3>Keranjang Belanja</h3>
+            <span class="close-cart" onclick="toggleCart(false)">&times;</span>
+        </div>
+        <div id="cartItems" class="cart-items">
+            <!-- Item belanjaan akan muncul di sini via JavaScript -->
+            <p style="text-align: center; color: #999;">Keranjang masih kosong.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total-price">
+                <span>Total:</span>
+                <span id="cartTotal">Rp 0</span>
+            </div>
+            <button class="btn" style="width: 100%; border-radius: 5px;" onclick="checkoutWhatsApp()">
+                <i class="fa-brands fa-whatsapp"></i> Pesan via WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- --- JAVASCRIPT LOGIC --- -->
+    <script>
+        // Array untuk menyimpan item di keranjang
+        let cart = [];
+        const noHandphone = "6281234567890"; // Ganti dengan nomor WhatsApp asli Bu Felis (Gunakan kode negara tanpa '+')
+
+        // Fungsi Buka/Tutup Keranjang
+        function toggleCart(open) {
+            const drawer = document.getElementById('cartDrawer');
+            if (open) {
+                drawer.classList.add('active');
+            } else {
+                drawer.classList.remove('active');
+            }
+        }
+
+        // Fungsi Tambah Ke Keranjang
+        function addToCart(name, price) {
+            // Cek apakah produk sudah ada di keranjang
+            const existingItem = cart.find(item => item.name === name);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name: name, price: price, quantity: 1 });
+            }
+            
+            updateCartUI();
+            // Otomatis buka keranjang biar pembeli tahu produknya masuk
+            toggleCart(true);
+        }
+
+        // Fungsi Update Tampilan Keranjang
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            // Update total item di icon navbar
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p style="text-align: center; color: #999;">Keranjang masih kosong.</p>';
+                cartTotal.textContent = "Rp 0";
+                return;
+            }
+
+            // Render ulang isi item belanjaan
+            cartItemsContainer.innerHTML = '';
+            let totalPrice = 0;
+
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.quantity;
+                totalPrice += subtotal;
+
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('cart-item');
+                itemElement.innerHTML = `
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.quantity}x - Rp ${item.price.toLocaleString('id-ID')}</p>
+                    </div>
+                    <div>
+                        <span style="font-weight:bold; margin-right:10px;">Rp ${subtotal.toLocaleString('id-ID')}</span>
+                        <i class="fa-solid fa-trash" style="color:red; cursor:pointer;" onclick="removeFromCart(${index})"></i>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(itemElement);
+            });
+
+            cartTotal.textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+        }
+
+        // Fungsi Hapus Item dari Keranjang
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // Fungsi Checkout Kirim List Pesanan ke WhatsApp
+        function checkoutWhatsApp() {
+            if (cart.length === 0) {
+                alert("Keranjang Anda masih kosong!");
+                return;
+            }
+
+            let teksPesan = "Halo *Warung Sayur Bu Felis*, saya mau pesan:\n\n";
+            let total = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                teksPesan += `- *${item.name}* (${item.quantity}x) = Rp ${subtotal.toLocaleString('id-ID')}\n`;
+            });
+
+            teksPesan += `\n*Total Akhir: Rp ${total.toLocaleString('id-ID')}*\n\nMohon dikonfirmasi pesanannya ya Bu. Terima kasih!`;
+            
+            // Encode teks pesan agar bisa dibaca URL
+            const urlWhatsApp = `https://api.whatsapp.com/send?phone=${noHandphone}&text=${encodeURIComponent(teksPesan)}`;
+            
+            // Buka link WhatsApp di tab baru
+            window.open(urlWhatsApp, '_blank');
+        }
+
+        // Fungsi Form Kirim Pesan Biasa (Hubungi Kami)
+        function sendMessage(event) {
+            event.preventDefault();
+            const nama = document.getElementById('nama').value;
+            const pesan = document.getElementById('pesan').value;
+
+            // Kita arahkan juga ke WhatsApp agar langsung masuk chat Bu Felis
+            const teksKontak = `Halo Bu Felis, nama saya *${nama}*.\n\n*Pertanyaan:* ${pesan}`;
+            const urlContact = `https://api.whatsapp.com/send?phone=${noHandphone}&text=${encodeURIComponent(teksKontak)}`;
+            
+            window.open(urlContact, '_blank');
+            document.getElementById('messageForm').reset();
+        }
+    </script>
+</body>
+</html>
